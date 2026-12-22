@@ -1,0 +1,6 @@
+# Installed packages and Python cache: anyone can create them again
+.venv/
+__pycache__/
+
+# Secrets, such as an API key: never publish them
+.env
