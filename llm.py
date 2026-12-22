@@ -1,8 +1,12 @@
+import os
+
 import anthropic
 from fastapi import HTTPException
 
-MODEL = "claude-haiku-5-5"
-MAX_TOKENS = 4000  # limit for one answer: it also limits the cost of one message
+import local_model
+
+CLAUDE_MODEL = "claude-haiku-5-5"
+MAX_TOKENS = 4000  # limit for one Claude answer: it also limits the cost of one message
 REFUSED = "Sorry, I can't help with this request."
 SYSTEM = (
     "You are a helpful assistant. Answer briefly, in the language of the user. "
@@ -10,22 +14,28 @@ SYSTEM = (
     "Keep them as they are, and do not ask for the real values."
 )
 
-# The package finds the key by itself in the ANTHROPIC_API_KEY environment variable.
-# Never write the key in this file.
-client = anthropic.Anthropic(timeout=30, max_retries=1)
+# With a key in the ANTHROPIC_API_KEY environment variable, we use Claude.
+# Without a key, we use a small free model on this computer. Never write the key in this file.
+USE_CLAUDE = bool(os.environ.get("ANTHROPIC_API_KEY"))
+MODEL_NAME = CLAUDE_MODEL if USE_CLAUDE else local_model.MODEL
 
 
 def ask_model(text):
+    if USE_CLAUDE:
+        return ask_claude(text)
+    return local_model.ask_local(text, SYSTEM)
+
+
+def ask_claude(text):
+    client = anthropic.Anthropic(timeout=30, max_retries=1)  # finds the key by itself
     try:
         response = client.messages.create(
-            model=MODEL,
+            model=CLAUDE_MODEL,
             max_tokens=MAX_TOKENS,
             system=SYSTEM,
             output_config={"effort": "low"},  # short thinking: faster and cheaper
             messages=[{"role": "user", "content": text}],
         )
-    except TypeError:  # the package raises this when it finds no key
-        raise HTTPException(503, "No Claude API key found. Set ANTHROPIC_API_KEY and restart the server.")
     except anthropic.AuthenticationError:
         raise HTTPException(503, "The Claude API key is not valid.")
     except anthropic.RateLimitError:

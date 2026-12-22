@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from classifier import THRESHOLD, attack_score
-from llm import ask_model
+from llm import MODEL_NAME, ask_model
 from masking import mask_personal_data
 
 app = FastAPI()
@@ -43,8 +43,8 @@ def chat(request: ChatRequest):
     filter_ms = (time.perf_counter() - start) * 1000
 
     if blocked:
-        reply = FALLBACK
+        reply, model = FALLBACK, None  # no language model was used
     else:
-        reply = ask_model(masked)
+        reply, model = ask_model(masked), MODEL_NAME
 
-    return {"blocked": blocked, "reply": reply, "masked": counts, "filter_ms": round(filter_ms, 2)}
+    return {"blocked": blocked, "reply": reply, "model": model, "masked": counts, "filter_ms": round(filter_ms, 2)}
