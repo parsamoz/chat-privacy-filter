@@ -57,13 +57,13 @@ The median filter time was 32 ms on a laptop CPU (AMD Ryzen 7 5800H).
 
 The first model was trained for English only, and it blocked 8 of the 10 French messages with personal data.
 
-**Masking:** 35 of 40 items were masked (87.5%): 14/16 emails, 8/9 ID numbers and 13/15 phone numbers.
+**Masking:** the first version masked 35 of 40 items (87.5%). I then added the missing number formats, and the current version masks 38 of 40 (95%): 14/16 emails, 9/9 ID numbers and 15/15 phone numbers. The second result is not independent, because these messages showed me what to fix.
 
 ## Limits
 
 - The test is small, and an AI assistant wrote the messages. Real users may write differently, so 30/30 does not mean that every attack is blocked.
 - On the first half, the classifier missed 2 attacks, for example an order hidden in the first letter of each word.
-- Some formats are not masked: "name dot surname at example dot com", `0033 6...`, `+33 (0)6...`, and Corsican ID numbers with `2A` or `2B`. Names and postal addresses are not masked either.
+- Emails and numbers written in words are not masked, for example "name dot surname at example dot com" or "zero six...". Names and postal addresses are not masked either.
 - Long messages are slower: about 230 ms for 2200 letters, and 2.4 s for the worst 4000-letter message I tried.
 
 ## Run it
