@@ -1,4 +1,6 @@
-# llm-guard
+# chat-privacy-filter
+
+The local folder is still called `llm-guard`. The public name is different because a known security tool is already called LLM Guard.
 
 A small API wrapper that sits in front of a chatbot. It masks personal data, blocks prompt-injection attempts, then sends the cleaned message to an LLM. Student personal project (2027), meant for a CV.
 

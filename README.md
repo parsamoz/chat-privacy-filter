@@ -1,4 +1,4 @@
-# llm-guard
+# chat-privacy-filter
 
 A small FastAPI service that sits in front of a chatbot. For each message, it:
 
