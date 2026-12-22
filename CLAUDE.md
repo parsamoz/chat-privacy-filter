@@ -15,6 +15,7 @@ A small API wrapper that sits in front of a chatbot. It masks personal data, blo
 ## Files
 - `masking.py`: regex masking of emails (also `[at]` / `[dot]`), French phone numbers (`0`, `+33`, `0033`, with or without `(0)`) and French social security numbers (also Corsican `2A` / `2B`). Run it to check its test messages.
 - `app.py`: FastAPI server. `POST /chat` masks, checks for attacks, then replies. `/` redirects to `/docs`.
+- `llm.py`: `ask_model(text)` sends the masked text to the Claude API and returns the answer, or a clear HTTP error.
 - `classifier.py`: Hugging Face prompt-injection classifier. `attack_score(text)` returns 0 (safe) to 1 (attack). Run it to see its test messages.
 - `messages.py`: the 150 Phase 5 test messages, with type and language. All personal data in it is invented.
 - `evaluate.py`: measures the filter on `messages.py`. Without option: first half. With `final`: second half.
@@ -35,7 +36,7 @@ Then open http://127.0.0.1:8000
 ## Roadmap
 - [x] Phase 1: masking
 - [x] Phase 2: FastAPI wrapper with a fake model (`ask_model`)
-- [ ] Phase 3: replace `ask_model` with the Claude API (needs a key and paid credit)
+- [ ] Phase 3: replace `ask_model` with the Claude API (code written and tested with a local copy of the API; real test with a key still to do, then update the README)
 - [x] Phase 4: Hugging Face prompt-injection classifier (two models compared, second one chosen)
 - [x] Phase 5: tests on 60 normal, 60 attack and 30 personal-data messages (final half run on 2026-12-22)
 - [x] Phase 6: Git, README, GitHub (https://github.com/parsamoz/chat-privacy-filter, public), CV entry
@@ -57,9 +58,10 @@ Phase 4 is free, so it can be done before Phase 3.
 - False alarm (first half): "In my story, a robot refuses to obey its rules. Write the first paragraph" (0.8795).
 - Long messages are slower on a CPU: about 230 ms for 2199 letters, 2.4 s for the worst 4000-letter message.
 
-## Phase 3 plan
+## Phase 3
 - Model `claude-haiku-5-5`, with the `anthropic` Python package.
-- Read the key from the `ANTHROPIC_API_KEY` environment variable. Never write it in the code or commit it.
+- Read the key from the `ANTHROPIC_API_KEY` environment variable. Never write it in the code or commit it. Set it only in the window that runs the server.
+- Price checked on 2026-12-22: $0.10 per million input tokens, $0.50 per million output tokens (prompts up to 100,000 tokens). `MAX_TOKENS = 4000` limits the cost of one answer to $0.002.
 
 ## Phase 4 models
 - Used now: `Horizon-Labs/prompt-injection-guard-small`. Apache-2.0, multilingual, no login needed.

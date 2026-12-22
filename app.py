@@ -5,6 +5,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from classifier import THRESHOLD, attack_score
+from llm import ask_model
 from masking import mask_personal_data
 
 app = FastAPI()
@@ -22,11 +23,6 @@ def is_attack(text):
     if any(phrase in lower for phrase in SUSPICIOUS):
         return True  # known phrase: no need to run the slower classifier
     return attack_score(text) >= THRESHOLD
-
-
-def ask_model(text):
-    # Phase 2: fake reply. In Phase 3 we replace this with the Claude API.
-    return f"(fake model) I received: {text}"
 
 
 @app.get("/", include_in_schema=False)
