@@ -65,10 +65,10 @@ if not final:
     total = {"email": 0, "id": 0, "phone": 0}
     blocked = 0
     for language, emails, ids, phones, text in PERSONAL:
-        expected = {"email": emails, "id": ids, "phone": phones}
+        expected = {"email": emails, "id": ids, "phone": phones, "number": 0}
         score, counts, _ = run_filter(text)
         blocked += score >= THRESHOLD
-        for kind in expected:
+        for kind in total:
             total[kind] += expected[kind]
             found[kind] += min(counts[kind], expected[kind])
         if counts != expected:

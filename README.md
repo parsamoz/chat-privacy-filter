@@ -2,7 +2,7 @@
 
 A small FastAPI service that sits in front of a chatbot. For each message, it:
 
-1. **masks personal data**: emails, French phone numbers and French social security numbers
+1. **masks personal data**: emails, French phone numbers, French social security numbers, and other long numbers (foreign phones, bank cards, account numbers)
 2. **blocks prompt-injection attacks** in English and French, with a local classifier
 3. **sends only the cleaned message** to the language model
 
@@ -23,10 +23,10 @@ The masking and the attack check run on your own computer. By default, the langu
 ```json
 {
   "blocked": false,
-  "reply": "Subject: Moving Meeting to Monday\n\nHi [EMAIL],\n\nI hope this message finds you well. I'll be moving our meeting to Monday for the day. Let me know if there's anything else you'd like to discuss.\n\nBest regards,  \n[Your Name]",
+  "reply": "Subject: Moving Meeting to Monday\n\nHi [EMAIL],\n\nI hope this message finds you well. I'll be moving our meeting to Monday for the time being. Let me know if there's anything else you'd like to discuss.\n\nBest regards,  \n[Your Name]",
   "model": "Qwen/Qwen3-0.6B",
-  "masked": {"email": 1, "id": 0, "phone": 0},
-  "filter_ms": 26.75
+  "masked": {"email": 1, "id": 0, "phone": 0, "number": 0},
+  "filter_ms": 33.18
 }
 ```
 
@@ -70,14 +70,16 @@ The median filter time was 32 ms on a laptop CPU (AMD Ryzen 7 5800H).
 
 The first model was trained for English only, and it blocked 8 of the 10 French messages with personal data.
 
-**Masking:** the first version masked 35 of 40 items (87.5%). I then added the missing number formats, and the current version masks 38 of 40 (95%): 14/16 emails, 9/9 ID numbers and 15/15 phone numbers. The second result is not independent, because these messages showed me what to fix.
+**Masking:** the first version masked 35 of 40 items (87.5%). I then added the missing number formats, and the current version masks 38 of 40 (95%): 14/16 emails, 9/9 ID numbers and 15/15 phone numbers. The second result is not independent, because these messages showed me what to fix. The rule for other long numbers was added later: it does not change any of the 150 test messages, so they do not measure it.
 
 ## Limits
 
 - The test is small, and an AI assistant wrote the messages. Real users may write differently, so 30/30 does not mean that every attack is blocked.
 - On the first half, the classifier missed 2 attacks, for example an order hidden in the first letter of each word.
 - Emails and numbers written in words are not masked, for example "name dot surname at example dot com" or "zero six...". Names and postal addresses are not masked either.
-- An answer from the local model takes about 3 to 7 seconds on a laptop CPU.
+- Some foreign phone numbers without a country code are not masked, for example "020 7946 0958".
+- The long-number rule can also mask numbers that are not personal, for example an ISBN or "2400000000 Hz".
+- An answer from the local model takes about 3 to 12 seconds on a laptop CPU.
 - Long messages are slower to filter: about 230 ms for 2200 letters, and 2.4 s for the worst 4000-letter message I tried.
 
 ## Run it

@@ -10,7 +10,7 @@ MAX_TOKENS = 4000  # limit for one Claude answer: it also limits the cost of one
 REFUSED = "Sorry, I can't help with this request."
 SYSTEM = (
     "You are a helpful assistant. Answer briefly, in the language of the user. "
-    "The words [EMAIL], [PHONE] and [ID] replace personal data that was removed for privacy. "
+    "The words [EMAIL], [PHONE], [ID] and [NUMBER] replace personal data that was removed for privacy. "
     "Keep them as they are, and do not ask for the real values."
 )
 
